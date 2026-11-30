@@ -4,7 +4,7 @@ UI prototype aplikasi manajemen bengkel berdasarkan `PitStop Workshop App UI Sto
 
 ## Progres minggu ini
 
-**Status:** UI wireframe prototype selesai, backend dan CRUD belum dikerjakan.
+**Status:** UI wireframe prototype selesai. Login memakai API nyata; CRUD Android ditunda.
 
 | Area | Status |
 |---|---|
@@ -33,6 +33,10 @@ UI prototype aplikasi manajemen bengkel berdasarkan `PitStop Workshop App UI Sto
 | Navigation | Selesai prototype: bottom tabs dan feature routes |
 | Backend/API/CRUD/DB | Ditunda untuk tahap berikutnya |
 
+## Auth API
+
+Login memakai . Backend harus berjalan di port 3000. Register API belum diverifikasi runtime.
+
 ## Struktur
 
 - `app/src/main/java/com/example/pitstop/features/` — screen per fitur
@@ -51,7 +55,7 @@ Hasil terakhir: `BUILD SUCCESSFUL`.
 
 ## Catatan batasan
 
-- Data masih dummy/local.
+- Screen non-auth masih dummy/local.
 - Callback tombol belum menyimpan data.
 - Tidak ada API, database, autentikasi nyata, atau CRUD.
 - Kemiripan visual perlu validasi screenshot emulator terhadap storyboard pada perangkat target.
