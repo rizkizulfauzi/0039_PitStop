@@ -1,0 +1,12 @@
+package com.example.pitstop.features.auth
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.example.pitstop.core.ui.components.PitStopLogo
+import com.example.pitstop.data.remote.AuthApi
+import com.example.pitstop.core.ui.theme.*
+@Composable fun RegisterScreen(onRegister:()->Unit,onBack:()->Unit){var name by remember{mutableStateOf("")};var email by remember{mutableStateOf("")};var password by remember{mutableStateOf("")};var confirm by remember{mutableStateOf("")};var error by remember{mutableStateOf("")};Column(Modifier.fillMaxSize().padding(horizontal=22.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){TextButton(onBack,Modifier.align(Alignment.Start)){Text("‹",color=PitStopNavy,style=MaterialTheme.typography.headlineMedium)};PitStopLogo();Text("Daftar Akun",color=PitStopNavy,style=MaterialTheme.typography.headlineSmall);Spacer(Modifier.height(20.dp));OutlinedTextField(name,{name=it;error=""},Modifier.fillMaxWidth(),placeholder={Text("Nama Lengkap")},singleLine=true);Spacer(Modifier.height(8.dp));OutlinedTextField(email,{email=it;error=""},Modifier.fillMaxWidth(),placeholder={Text("Email")},singleLine=true);Spacer(Modifier.height(8.dp));OutlinedTextField(password,{password=it;error=""},Modifier.fillMaxWidth(),placeholder={Text("Password")},visualTransformation=PasswordVisualTransformation(),singleLine=true);Spacer(Modifier.height(8.dp));OutlinedTextField(confirm,{confirm=it;error=""},Modifier.fillMaxWidth(),placeholder={Text("Konfirmasi Password")},visualTransformation=PasswordVisualTransformation(),singleLine=true);if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error);Spacer(Modifier.height(14.dp));AuthButton("Daftar",orange=true,onClick={when{ name.isBlank()||email.isBlank()||password.isBlank()||confirm.isBlank()->error="Semua field wajib diisi";password.length<8->error="Password minimal 8 karakter";password!=confirm->error="Konfirmasi password tidak sama";else->Thread{val code=runCatching{AuthApi.register(name.trim(),email.trim(),password)}.getOrDefault(0);android.os.Handler(android.os.Looper.getMainLooper()).post{if(code in 200..299)onRegister()else error="Pendaftaran gagal ()"}}.start()}});TextButton(onBack){Text("Sudah punya akun? " );Text("Masuk",color=PitStopOrange)}}}
