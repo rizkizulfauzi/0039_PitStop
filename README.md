@@ -6,6 +6,25 @@ UI prototype aplikasi manajemen bengkel berdasarkan `PitStop Workshop App UI Sto
 
 **Status:** Auth dan Customer CRUD terhubung API. Kendaraan memiliki list API reachable dari Pelanggan.
 
+### Progress Mingguan — 3 Desember 2026
+
+| Fitur | Progress |
+|---|---|
+| Customer | CRUD Android: list dari DB, search, tambah, edit, hapus |
+| Customer form | Nama, alamat, email, nomor telepon, validasi, Back |
+| Vehicle | Route dan list API dari Customer; form terpisah |
+| Back navigation | Tombol `← Kembali` pada child screen/form |
+| Bottom navigation | Ikon Beranda, Sparepart, Servis, Pelanggan, Profil |
+| Verifikasi | `BUILD SUCCESSFUL`; APK ter-install di emulator |
+
+Alur SRS kendaraan:
+
+```text
+Pelanggan → pilih customer → Kendaraan → Tambah Kendaraan
+```
+
+Customer form tidak memuat field kendaraan. Kendaraan memakai relasi `customer_id`.
+
 ### Progress 3 Desember 2026
 
 | Fitur | Status |
@@ -42,7 +61,7 @@ API memakai `adb reverse tcp:3000 tcp:3000` dan base `http://127.0.0.1:3000/api/
 | Laporan | Selesai prototype: ringkasan dan export |
 | UI states | Selesai prototype: loading, empty, error, delete, export success |
 | Navigation | Selesai prototype: bottom tabs dan feature routes |
-| Backend/API/CRUD/DB | Ditunda untuk tahap berikutnya |
+| Backend/API/CRUD/DB | Backend aktif; Customer Android CRUD aktif; Vehicle Android masih parsial |
 
 ## Auth API
 
