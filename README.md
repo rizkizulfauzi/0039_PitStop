@@ -6,7 +6,32 @@ UI prototype aplikasi manajemen bengkel berdasarkan `PitStop Workshop App UI Sto
 
 **Status:** Auth dan Customer CRUD terhubung API. Kendaraan memiliki list API reachable dari Pelanggan.
 
-### Progress Mingguan — 3 Desember 2026
+### Progress Minggu Sebelumnya — 30 November–2 Desember 2026
+
+| Tanggal | Progress |
+|---|---|
+| 30 November | Login/register Android terhubung Auth API; validasi kosong diperbaiki; status HTTP ditampilkan; README auth diperbarui |
+| 1 Desember | Struktur Android dipisah; `MainActivity` dibuat tipis; session login, token storage, restore session, dan logout ditambahkan |
+| 2 Desember | Emulator memakai `adb reverse`; profil membaca akun login; badge notifikasi dummy dihapus; Back ditambahkan ke child screens; Customer API dan ViewModel dibuat |
+
+Commit penting:
+
+```text
+380c337 docs: update Android auth integration status
+00edb27 fix: prevent empty Android login bypass
+424b186 feat: connect Android auth screens to API
+0f5f3d0 refactor: separate Android app feature and data layers
+8d778a9 feat: persist Android auth tokens
+f044a2e feat: restore and clear Android auth session
+e552e63 fix: use emulator reverse API connection
+309b54b fix: show logged-in user in Android profile
+dd72247 fix: add back navigation to child screens
+ea078ba feat: connect Android customer list to API
+aaad7c2 feat: connect Android customer create form
+0802ffb feat: complete Android customer CRUD UI
+```
+
+### Progress 3 Desember 2026
 
 | Fitur | Progress |
 |---|---|
