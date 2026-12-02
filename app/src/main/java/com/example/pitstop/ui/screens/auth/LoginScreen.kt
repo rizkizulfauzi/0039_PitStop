@@ -18,7 +18,7 @@ fun LoginScreen(onLogin:()->Unit,onRegister:()->Unit){
   OutlinedTextField(email,{email=it;error=""},Modifier.fillMaxWidth(),placeholder={Text("Email")},singleLine=true); Spacer(Modifier.height(10.dp))
   OutlinedTextField(password,{password=it;error=""},Modifier.fillMaxWidth(),placeholder={Text("Password")},visualTransformation=PasswordVisualTransformation(),singleLine=true)
   if(error.isNotEmpty()) Text(error,color=MaterialTheme.colorScheme.error); Spacer(Modifier.height(14.dp))
-  AuthButton("Masuk",onClick={if(email.isBlank()||password.isBlank()) error="Email dan password wajib diisi" else onLogin()})
+  AuthButton("Masuk",onClick={if(email.isBlank()||password.isBlank()) error="Email dan password wajib diisi" else { Thread { val code=runCatching { com.example.pitstop.ui.service.AuthApi.login(email.trim(),password) }.getOrDefault(0); android.os.Handler(android.os.Looper.getMainLooper()).post { if(code in 200..299) onLogin() else error="Login gagal. Periksa email dan password." } }.start() }})
   TextButton(onRegister,Modifier.padding(top=12.dp)){Text("Belum punya akun? ");Text("Daftar",color=PitStopOrange)}
  }
 }
