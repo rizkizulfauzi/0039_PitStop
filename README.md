@@ -6,6 +6,28 @@ UI prototype aplikasi manajemen bengkel berdasarkan `PitStop Workshop App UI Sto
 
 **Status:** Auth dan Customer CRUD terhubung API. Kendaraan memiliki list API reachable dari Pelanggan.
 
+### Progress Awal — 24–27 November 2026
+
+| Tanggal | Progress |
+|---|---|
+| 24 November | Fondasi Android, splash, login, register, dashboard, logo PitStop, customer, vehicle, sparepart, service, profile, dan wireframe utama |
+| 25 November | Screen SRS tambahan: supplier, kategori, master data, operasional, laporan, notification, dan UI states |
+| 27 November | Struktur layer Android dipisah; `ui/screens`, `ui/controller`, `ui/viewmodel`, `data/remote`, `data/local`, `data/model`, dan `data/repository` |
+
+Commit awal penting:
+
+```text
+8a9b813 chore: initialize PitStop Android frontend
+d4cba4e refactor: keep MainActivity as thin UI entry point
+4541d29 feat: add splash login and shared wireframe components
+84eea7d feat: add registration wireframe flow
+218c24e feat: add dashboard KPI and recent service wireframe
+b361848 feat: add transparent PitStop logo asset
+d33951d feat: add supplier management wireframe
+704b541 feat: add remaining SRS master and operational UI
+5a0a70b refactor: organize Android layers by UI architecture
+```
+
 ### Progress Minggu Sebelumnya — 30 November–2 Desember 2026
 
 | Tanggal | Progress |
