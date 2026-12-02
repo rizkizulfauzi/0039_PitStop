@@ -38,7 +38,7 @@ fun CustomerScreen(onNavigate: (String) -> Unit = {}) {
                             Text(customer.name, color = PitStopNavy)
                             Text(customer.phone, color = PitStopMuted)
                             customer.email?.let { Text(it, color = PitStopMuted, fontSize = 12.sp) }
-                            Row { TextButton({ editing = customer }) { Text("Edit") }; TextButton({ vm.delete(customer.id) }) { Text("Hapus", color = PitStopDanger) } }
+                            Row { TextButton({ onNavigate("VehicleList") }) { Text("Kendaraan") }; TextButton({ editing = customer }) { Text("Edit") }; TextButton({ vm.delete(customer.id) }) { Text("Hapus", color = PitStopDanger) } }
                         }
                     }
                 }
