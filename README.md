@@ -4,7 +4,18 @@ UI prototype aplikasi manajemen bengkel berdasarkan `PitStop Workshop App UI Sto
 
 ## Progres minggu ini
 
-**Status:** UI wireframe prototype selesai. Login memakai API nyata; CRUD Android ditunda.
+**Status:** Auth dan Customer CRUD terhubung API. Kendaraan memiliki list API reachable dari Pelanggan.
+
+### Progress 3 Desember 2026
+
+| Fitur | Status |
+|---|---|
+| Customer | Full Android CRUD: list, search, tambah, edit, hapus |
+| Vehicle | List API dan route dari Customer; form CRUD masih berikutnya |
+| Bottom navigation | Ikon ditambahkan untuk Beranda, Sparepart, Servis, Pelanggan, Profil |
+| Verifikasi | `assembleDebug` berhasil; runtime visual perlu cek emulator |
+
+API memakai `adb reverse tcp:3000 tcp:3000` dan base `http://127.0.0.1:3000/api/v1`.
 
 | Area | Status |
 |---|---|
@@ -39,9 +50,9 @@ Login memakai . Backend harus berjalan di port 3000. Register API belum diverifi
 
 ## Struktur
 
-- `app/src/main/java/com/example/pitstop/features/` — screen per fitur
-- `app/src/main/java/com/example/pitstop/ui/components/` — logo dan komponen bersama
-- `app/src/main/java/com/example/pitstop/ui/navigation/` — route UI
+- `app/src/main/java/com/example/pitstop/ui/screens/` — screen per fitur
+- `app/src/main/java/com/example/pitstop/core/ui/components/` — logo dan komponen bersama
+- `app/src/main/java/com/example/pitstop/app/navigation/` — route UI
 - `app/src/main/java/com/example/pitstop/ui/theme/` — warna dan tema
 - `app/src/main/res/drawable/pitstop_logo.png` — logo transparan
 
