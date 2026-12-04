@@ -22,6 +22,15 @@ class PhotoStore(private val context: Context) {
         return if (file.exists()) uriFor(file) else null
     }
 
+    /** Menyalin gambar dari galeri (content://) ke penyimpanan internal aplikasi. */
+    fun importFromUri(context: android.content.Context, uri: Uri): File? = runCatching {
+        val target = newPhotoFile()
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            target.outputStream().use { output -> input.copyTo(output) }
+        } ?: return null
+        target
+    }.getOrNull()
+
     fun exists(name: String?): Boolean =
         !name.isNullOrBlank() && File(photoDir, name).exists()
 }

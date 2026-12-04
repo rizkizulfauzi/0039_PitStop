@@ -3,6 +3,7 @@ package com.example.pitstop.ui.screens.service
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -74,6 +75,9 @@ fun ServiceFormScreen(onBack: () -> Unit, onSaved: (String) -> Unit) {
     var laborCost by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var picked by remember { mutableStateOf<List<PickedPart>>(emptyList()) }
+    var extraRows by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var extraKey by remember { mutableStateOf("") }
+    var extraValue by remember { mutableStateOf("") }
     var photoName by remember { mutableStateOf<String?>(null) }
     var photoFile by remember { mutableStateOf<File?>(null) }
     var showPicker by remember { mutableStateOf(false) }
@@ -85,6 +89,15 @@ fun ServiceFormScreen(onBack: () -> Unit, onSaved: (String) -> Unit) {
 
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         if (success) photoName = photoFile?.name
+    }
+    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            val file = container.photoStore.importFromUri(context, uri)
+            if (file != null) {
+                photoFile = file
+                photoName = file.name
+            }
+        }
     }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -199,11 +212,56 @@ fun ServiceFormScreen(onBack: () -> Unit, onSaved: (String) -> Unit) {
             }
         }
 
+        SectionTitle("Detail Tambahan (JSON)")
+        extraRows.forEachIndexed { index, row ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("${row.first}: ${row.second}", color = PitStopMuted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                TextButton(onClick = { extraRows = extraRows.filterIndexed { i, _ -> i != index } }) {
+                    Text("Hapus", color = PitStopDanger, fontSize = 11.sp)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = extraKey,
+                onValueChange = { extraKey = it },
+                modifier = Modifier.weight(1f),
+                label = { Text("Kunci") },
+                singleLine = true
+            )
+            Spacer(Modifier.width(8.dp))
+            OutlinedTextField(
+                value = extraValue,
+                onValueChange = { extraValue = it },
+                modifier = Modifier.weight(1f),
+                label = { Text("Nilai") },
+                singleLine = true
+            )
+            TextButton(onClick = {
+                if (extraKey.isNotBlank() && extraValue.isNotBlank()) {
+                    extraRows = extraRows + (extraKey.trim() to extraValue.trim())
+                    extraKey = ""
+                    extraValue = ""
+                }
+            }) { Text("+", color = PitStopOrange) }
+        }
+        Text(
+            "Contoh: kondisi = normal, garansi = 1 bulan. Disimpan ke kolom JSON extra_details.",
+            color = PitStopMuted,
+            fontSize = 11.sp
+        )
+
         SectionTitle("Foto Bukti")
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { takePhoto() }) {
-                Text(if (photoName == null) "Ambil Foto (Kamera)" else "Ganti Foto", color = PitStopNavy)
+                Text(if (photoName == null) "Kamera" else "Ganti Foto", color = PitStopNavy)
             }
+            Spacer(Modifier.width(8.dp))
+            OutlinedButton(onClick = {
+                galleryLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            }) { Text("Galeri", color = PitStopNavy) }
             Spacer(Modifier.width(10.dp))
             photoName?.let {
                 AsyncImage(
@@ -258,7 +316,8 @@ fun ServiceFormScreen(onBack: () -> Unit, onSaved: (String) -> Unit) {
                         odometer = odometer.toIntOrNull() ?: 0,
                         laborCost = laborCost.toDoubleOrNull() ?: 0.0,
                         parts = picked.map { ServicePartRequest(it.part.id, it.qty) },
-                        photoPath = photoName
+                        photoPath = photoName,
+                        extraDetails = extraRows.toMap().ifEmpty { null }
                     )
                 ) { created -> onSaved(created.id) }
             },
