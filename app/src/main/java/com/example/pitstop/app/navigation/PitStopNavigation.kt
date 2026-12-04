@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,7 @@ import com.example.pitstop.ui.screens.vehicle.VehicleFormScreen
 import com.example.pitstop.ui.screens.vehicle.VehicleListScreen
 import com.example.pitstop.ui.viewmodel.AuthViewModel
 import com.example.pitstop.ui.viewmodel.SessionState
+import kotlinx.coroutines.delay
 
 private object Route {
     const val DASHBOARD = "dashboard"
@@ -66,11 +68,20 @@ fun PitStopNavigation() {
     PitStopTheme {
         val authViewModel: AuthViewModel = containerViewModel { AuthViewModel(it.repository) }
         val sessionState by authViewModel.sessionState.collectAsState()
+        var splashDone by remember { mutableStateOf(false) }
 
-        when (val state = sessionState) {
-            SessionState.Loading -> SplashScreen(onContinue = {})
-            SessionState.LoggedOut -> AuthFlow(authViewModel)
-            is SessionState.LoggedIn -> MainFlow(state.session, authViewModel)
+        LaunchedEffect(Unit) {
+            if (!splashDone) {
+                delay(1600)
+                splashDone = true
+            }
+        }
+
+        when {
+            !splashDone -> SplashScreen(onContinue = { splashDone = true })
+            sessionState is SessionState.Loading -> SplashScreen(onContinue = { splashDone = true })
+            sessionState is SessionState.LoggedOut -> AuthFlow(authViewModel)
+            else -> MainFlow((sessionState as SessionState.LoggedIn).session, authViewModel)
         }
     }
 }
