@@ -1,68 +1,143 @@
 package com.example.pitstop.ui.screens.customer
 
-import android.app.Application
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.pitstop.core.ui.components.*
-import com.example.pitstop.core.ui.theme.*
-import com.example.pitstop.data.local.TokenStorage
-import com.example.pitstop.data.remote.Customer
-import com.example.pitstop.data.remote.CustomerApi
+import com.example.pitstop.core.ui.components.ConfirmDialog
+import com.example.pitstop.core.ui.components.EmptyState
+import com.example.pitstop.core.ui.components.ErrorBanner
+import com.example.pitstop.core.ui.components.LoadingBar
+import com.example.pitstop.core.ui.components.LoadingBox
+import com.example.pitstop.core.ui.components.PitStopTopBar
+import com.example.pitstop.containerViewModel
+import com.example.pitstop.core.ui.theme.PitStopDanger
+import com.example.pitstop.core.ui.theme.PitStopMuted
+import com.example.pitstop.core.ui.theme.PitStopNavy
+import com.example.pitstop.core.ui.theme.PitStopOrange
+import com.example.pitstop.data.model.CustomerDto
 import com.example.pitstop.ui.viewmodel.CustomerViewModel
 
 @Composable
-fun CustomerScreen(onNavigate: (String) -> Unit = {}) {
-    val app = LocalContext.current.applicationContext as Application
-    val vm = remember { CustomerViewModel(app) }
-    var query by remember { mutableStateOf("") }
-    var editing by remember { mutableStateOf<Customer?>(null) }
-    LaunchedEffect(Unit) { vm.load() }
-    Scaffold(bottomBar = { PitStopBottomBar("Pelanggan", onNavigate) }, floatingActionButton = { FloatingActionButton({ onNavigate("CustomerForm") }, containerColor = PitStopOrange) { Text("+") } }) { pad ->
-        Column(Modifier.padding(pad).padding(horizontal = 20.dp)) {
-            PitStopTopBar("Pelanggan")
-            Text("Kelola data pelanggan dan kendaraan", color = PitStopMuted)
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text("Cari pelanggan...") }, singleLine = true)
-            if (vm.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            vm.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            LazyColumn {
-                items(vm.customers.filter { it.name.contains(query, true) || it.phone.contains(query, true) }) { customer ->
-                    Card(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text(customer.name, color = PitStopNavy)
-                            Text(customer.phone, color = PitStopMuted)
-                            customer.email?.let { Text(it, color = PitStopMuted, fontSize = 12.sp) }
-                            Row { TextButton({ onNavigate("VehicleList") }) { Text("Kendaraan") }; TextButton({ editing = customer }) { Text("Edit") }; TextButton({ vm.delete(customer.id) }) { Text("Hapus", color = PitStopDanger) } }
+fun CustomerScreen(
+    onAdd: () -> Unit,
+    onEdit: (String) -> Unit,
+    onOpenVehicles: (String, String) -> Unit
+) {
+    val viewModel: CustomerViewModel = containerViewModel { CustomerViewModel(it.repository) }
+    var pendingDelete by remember { mutableStateOf<CustomerDto?>(null) }
+
+    LaunchedEffect(Unit) { viewModel.load() }
+
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAdd, containerColor = PitStopOrange) { Text("+") }
+        }
+    ) { padding ->
+        Column(Modifier.padding(padding).padding(horizontal = 20.dp)) {
+            PitStopTopBar("Pelanggan", "${viewModel.customers.size} pelanggan terdaftar")
+            OutlinedTextField(
+                value = viewModel.query,
+                onValueChange = { viewModel.query = it },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                placeholder = { Text("Cari nama, telepon, atau alamat...", fontSize = 12.sp) },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                trailingIcon = {
+                    TextButton(onClick = { viewModel.load() }) { Text("Cari", color = PitStopOrange) }
+                }
+            )
+            LoadingBar(viewModel.loading)
+            ErrorBanner(viewModel.error) { viewModel.load() }
+
+            if (viewModel.loading && viewModel.customers.isEmpty()) {
+                LoadingBox()
+            } else if (viewModel.customers.isEmpty()) {
+                EmptyState("Belum ada pelanggan", "Tambahkan pelanggan lewat tombol +")
+            } else {
+                LazyColumn {
+                    items(viewModel.customers) { customer ->
+                        Card(
+                            Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White)
+                        ) {
+                            Column(Modifier.padding(14.dp)) {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        customer.name,
+                                        color = PitStopNavy,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 14.sp
+                                    )
+                                    Text(
+                                        "${customer.vehicleCount ?: 0} kendaraan",
+                                        color = PitStopOrange,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                                Text(customer.phone, color = PitStopMuted, fontSize = 12.sp)
+                                Text(customer.address ?: "Alamat belum diisi", color = PitStopMuted, fontSize = 12.sp)
+                                customer.notes?.let {
+                                    Text(it, color = PitStopMuted, fontSize = 11.sp)
+                                }
+                                Row(
+                                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(onClick = { onOpenVehicles(customer.id, customer.name) }) {
+                                        Text("Kendaraan", color = PitStopNavy, fontSize = 12.sp)
+                                    }
+                                    TextButton(onClick = { onEdit(customer.id) }) {
+                                        Text("Edit", color = PitStopNavy, fontSize = 12.sp)
+                                    }
+                                    TextButton(onClick = { pendingDelete = customer }) {
+                                        Text("Hapus", color = PitStopDanger, fontSize = 12.sp)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
     }
-    editing?.let { CustomerEditDialog(it, { editing = null; vm.load() }, { vm.error = it }) }
-}
 
-@Composable
-private fun CustomerEditDialog(customer: Customer, onDone: () -> Unit, onError: (String) -> Unit) {
-    val context = LocalContext.current
-    var name by remember { mutableStateOf(customer.name) }
-    var phone by remember { mutableStateOf(customer.phone) }
-    var email by remember { mutableStateOf(customer.email.orEmpty()) }
-    var address by remember { mutableStateOf(customer.address.orEmpty()) }
-    AlertDialog(onDismissRequest = onDone, title = { Text("Edit Customer") }, text = { Column {
-        OutlinedTextField(name, { name = it }, label = { Text("Nama") })
-        OutlinedTextField(phone, { phone = it }, label = { Text("Telepon") })
-        OutlinedTextField(email, { email = it }, label = { Text("Email") })
-        OutlinedTextField(address, { address = it }, label = { Text("Alamat") })
-    } }, confirmButton = { TextButton({
-        Thread { runCatching { CustomerApi(TokenStorage(context.applicationContext)).update(customer.id, name, phone, email, address) }.onSuccess {
-            android.os.Handler(android.os.Looper.getMainLooper()).post { onDone() }
-        }.onFailure { e -> android.os.Handler(android.os.Looper.getMainLooper()).post { onError(e.message ?: "Gagal update") } } }.start()
-    }) { Text("Simpan") } }, dismissButton = { TextButton(onDone) { Text("Batal") } })
+    pendingDelete?.let { customer ->
+        ConfirmDialog(
+            title = "Hapus Pelanggan",
+            message = "Hapus ${customer.name}? Pelanggan yang masih memiliki kendaraan tidak dapat dihapus.",
+            onConfirm = { viewModel.delete(customer.id) },
+            onDismiss = { pendingDelete = null }
+        )
+    }
 }
