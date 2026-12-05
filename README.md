@@ -226,3 +226,17 @@ kesesuaian aplikasi ini ada di `../Backend/docs/srs-alignment.md` (22/22 REQ, 7/
   “3 akun · aktivasi & peran (RBAC)”, dan layar detail kendaraan menampilkan
   spesifikasi modifikasi (`color`, `engine_number`, `chassis_number`).
 - Build: `assembleDebug` sukses (APK 14,8 MB), tanpa perubahan konfigurasi.
+
+
+---
+
+### Pembaruan 5 Desember 2026 (lanjutan) — layar Lupa Password berfungsi
+
+- `ForgotPasswordScreen` sebelumnya prototipe mati (kolom teks tanpa state, tombol tanpa aksi).
+  Sekarang: validasi format email (`Patterns.EMAIL_ADDRESS`), pesan galat jelas, lalu
+  permintaan reset dikirim ke Admin lewat Share Sheet (WhatsApp/email) berisi email akun.
+- SRS v1.0 tidak mengatur reset kata sandi mandiri, jadi layar ini **tidak** berpura-pura
+  mengirim email reset; teksnya menjelaskan bahwa reset dilakukan Admin (menu Pengguna atau
+  `npm run user:create`).
+- Diverifikasi di emulator: layar terbuka dari tautan “Lupa kata sandi?”, email tidak valid
+  memunculkan “Masukkan email yang valid, contoh: nama@pitstop.local”.
