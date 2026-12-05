@@ -1,5 +1,6 @@
 package com.example.pitstop.ui.screens.dashboard
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,11 +12,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -51,6 +56,7 @@ import com.example.pitstop.containerViewModel
 import com.example.pitstop.ui.viewmodel.DashboardViewModel
 import com.example.pitstop.utils.asRupiah
 import com.example.pitstop.utils.formatDate
+import com.example.pitstop.utils.todayIso
 
 private val TileBlue = Color(0xFFE8EFFB)
 private val TileOrange = Color(0xFFFDEEE0)
@@ -74,9 +80,9 @@ fun DashboardScreen(
         Modifier.fillMaxSize().padding(horizontal = 20.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
-        item { PitStopTopBar("Beranda", "Halo, $userName", onProfile = { onNavigate("profile") }) }
+        item { PitStopTopBar("Beranda", "Ringkasan operasional bengkel", onProfile = { onNavigate("profile") }) }
 
-        item { WelcomeCard(userName) }
+        item { HeroHeader(userName) }
 
         if (viewModel.loading && summary == null) item { LoadingBox() }
         item { ErrorBanner(viewModel.error) { viewModel.load() } }
@@ -352,42 +358,94 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun WelcomeCard(userName: String) {
-    Card(
-        Modifier.fillMaxWidth().padding(bottom = 12.dp),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F7FD)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+private fun HeroHeader(userName: String) {
+    val today = formatDate(todayIso())
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 14.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(Color(0xFF13224A), Color(0xFF1E3F75), Color(0xFF24508F))
+                )
+            )
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Selamat datang,", color = PitStopNavy, fontSize = 14.sp)
-                Text(
-                    "$userName!",
-                    color = PitStopOrange,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    "Kelola bengkel Anda dengan mudah dan efisien.",
-                    color = PitStopMuted,
-                    fontSize = 12.sp
-                )
+        // Bentuk dekoratif: lingkaran lembut + siluet mobil sebagai watermark
+        Canvas(Modifier.matchParentSize()) {
+            drawCircle(
+                color = Color.White.copy(alpha = 0.07f),
+                radius = size.minDimension * 0.55f,
+                center = Offset(size.width * 0.92f, size.height * 0.05f)
+            )
+            drawCircle(
+                color = PitStopOrange.copy(alpha = 0.22f),
+                radius = size.minDimension * 0.22f,
+                center = Offset(size.width * 0.98f, size.height * 0.95f)
+            )
+        }
+        Icon(
+            Icons.Rounded.DirectionsCar,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.10f),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 18.dp, y = 14.dp)
+                .size(132.dp)
+        )
+
+        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "Selamat datang,",
+                        color = Color.White.copy(alpha = 0.72f),
+                        fontSize = 13.sp
+                    )
+                    Text(
+                        "$userName!",
+                        color = Color.White,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+                Box(
+                    Modifier.size(46.dp)
+                        .background(PitStopOrange, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        userName.trim().take(1).uppercase().ifBlank { "P" },
+                        color = Color.White,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
-            Box(
-                Modifier.size(52.dp).background(PitStopNavy, CircleShape),
-                contentAlignment = Alignment.Center
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Kelola bengkel Anda dengan mudah dan efisien.",
+                color = Color.White.copy(alpha = 0.75f),
+                fontSize = 12.sp
+            )
+            Spacer(Modifier.height(14.dp))
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color.White.copy(alpha = 0.14f)
             ) {
-                Text(
-                    userName.trim().take(1).uppercase().ifBlank { "P" },
-                    color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Rounded.CalendarMonth,
+                        contentDescription = null,
+                        tint = PitStopOrange,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(Modifier.size(6.dp))
+                    Text(today, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                }
             }
         }
     }
