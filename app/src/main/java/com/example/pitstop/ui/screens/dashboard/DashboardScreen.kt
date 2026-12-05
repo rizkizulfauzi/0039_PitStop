@@ -1,6 +1,8 @@
 package com.example.pitstop.ui.screens.dashboard
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,12 +11,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,18 +39,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pitstop.core.ui.components.ErrorBanner
-import com.example.pitstop.core.ui.components.KpiCard
+import com.example.pitstop.core.ui.components.KpiTile
 import com.example.pitstop.core.ui.components.LoadingBox
 import com.example.pitstop.core.ui.components.PitStopTopBar
 import com.example.pitstop.core.ui.components.SectionTitle
-import com.example.pitstop.containerViewModel
 import com.example.pitstop.core.ui.theme.PitStopDanger
 import com.example.pitstop.core.ui.theme.PitStopMuted
 import com.example.pitstop.core.ui.theme.PitStopNavy
 import com.example.pitstop.core.ui.theme.PitStopOrange
+import com.example.pitstop.containerViewModel
 import com.example.pitstop.ui.viewmodel.DashboardViewModel
 import com.example.pitstop.utils.asRupiah
 import com.example.pitstop.utils.formatDate
+
+private val TileBlue = Color(0xFFE8EFFB)
+private val TileOrange = Color(0xFFFDEEE0)
+private val TileGreen = Color(0xFFE6F5EA)
+private val TilePurple = Color(0xFFF1E9FE)
+private val InkBlue = Color(0xFF2563EB)
+private val InkGreen = Color(0xFF15803D)
+private val InkPurple = Color(0xFF7C3AED)
 
 @Composable
 fun DashboardScreen(
@@ -54,35 +75,173 @@ fun DashboardScreen(
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item { PitStopTopBar("Beranda", "Halo, $userName", onProfile = { onNavigate("profile") }) }
-        item {
-            Text(
-                "Ringkasan bengkel Anda",
-                color = PitStopMuted,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-        }
+
+        item { WelcomeCard(userName) }
+
         if (viewModel.loading && summary == null) item { LoadingBox() }
         item { ErrorBanner(viewModel.error) { viewModel.load() } }
 
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                KpiCard("Servis Bulan Ini", summary?.servicesThisMonth?.toString() ?: "-", Modifier.weight(1f), PitStopOrange)
-                KpiCard("Pendapatan Bulan Ini", summary?.revenueThisMonth?.asRupiah() ?: "-", Modifier.weight(1f))
+                KpiTile(
+                    title = "Total Pelanggan",
+                    value = summary?.customers?.toString() ?: "-",
+                    icon = Icons.Rounded.People,
+                    tint = InkBlue,
+                    tileColor = TileBlue,
+                    caption = "terdaftar",
+                    modifier = Modifier.weight(1f)
+                )
+                KpiTile(
+                    title = "Total Kendaraan",
+                    value = summary?.vehicles?.toString() ?: "-",
+                    icon = Icons.Rounded.DirectionsCar,
+                    tint = PitStopOrange,
+                    tileColor = TileOrange,
+                    caption = "terdaftar",
+                    modifier = Modifier.weight(1f)
+                )
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                KpiCard("Pelanggan", summary?.customers?.toString() ?: "-", Modifier.weight(1f))
-                KpiCard("Kendaraan", summary?.vehicles?.toString() ?: "-", Modifier.weight(1f))
+                KpiTile(
+                    title = "Servis Bulan Ini",
+                    value = summary?.servicesThisMonth?.toString() ?: "-",
+                    icon = Icons.Rounded.Build,
+                    tint = InkGreen,
+                    tileColor = TileGreen,
+                    caption = "bulan berjalan",
+                    modifier = Modifier.weight(1f)
+                )
+                KpiTile(
+                    title = "Stok Menipis",
+                    value = summary?.lowStockCount?.toString() ?: "-",
+                    icon = Icons.Rounded.Warning,
+                    tint = InkPurple,
+                    tileColor = TilePurple,
+                    caption = "perlu restok",
+                    modifier = Modifier.weight(1f)
+                )
             }
             Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                KpiCard("Sparepart", summary?.spareParts?.toString() ?: "-", Modifier.weight(1f))
-                KpiCard("Stok Menipis", summary?.lowStockCount?.toString() ?: "-", Modifier.weight(1f), PitStopDanger)
+        }
+
+        item {
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = PitStopNavy),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(52.dp)
+                            .background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Rounded.Payments,
+                            contentDescription = null,
+                            tint = PitStopOrange,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                    Spacer(Modifier.size(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Pendapatan Bulan Ini",
+                            color = Color.White.copy(alpha = 0.75f),
+                            fontSize = 11.sp
+                        )
+                        Text(
+                            summary?.revenueThisMonth?.asRupiah() ?: "-",
+                            color = Color.White,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                    Text(
+                        "${summary?.mechanics ?: 0} mekanik",
+                        color = Color.White.copy(alpha = 0.75f),
+                        fontSize = 11.sp
+                    )
+                }
             }
         }
 
-        item { SectionTitle("Peringatan Stok Menipis", "Lihat semua") { onNavigate("spareparts") } }
+        item { SectionTitle("Servis Terbaru", "Ekspor CSV") { onNavigate("export") } }
+        val recent = summary?.recentServices.orEmpty()
+        if (recent.isEmpty() && summary != null) {
+            item {
+                Text(
+                    "Belum ada servis tercatat.",
+                    color = PitStopMuted,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+            }
+        }
+        items(recent) { service ->
+            Card(
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(48.dp).background(TileBlue, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Rounded.CalendarMonth,
+                            contentDescription = null,
+                            tint = InkBlue,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Spacer(Modifier.size(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            service.customerName ?: "-",
+                            color = PitStopNavy,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "${service.serviceType} · ${service.plateNumber ?: "-"}",
+                            color = PitStopMuted,
+                            fontSize = 11.sp
+                        )
+                        Text(
+                            formatDate(service.serviceDate),
+                            color = PitStopMuted,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            service.totalCost.asRupiah(),
+                            color = PitStopOrange,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        TextButton(
+                            onClick = { onOpenService(service.id) },
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                        ) { Text("Detail", color = PitStopNavy, fontSize = 11.sp) }
+                    }
+                }
+            }
+        }
+
+        item { SectionTitle("Peringatan Stok", "Lihat semua") { onNavigate("spareparts") } }
         val lowStock = summary?.lowStockParts.orEmpty()
         if (lowStock.isEmpty() && summary != null) {
             item {
@@ -90,93 +249,145 @@ fun DashboardScreen(
                     "Semua stok dalam kondisi aman.",
                     color = PitStopMuted,
                     fontSize = 13.sp,
-                    modifier = Modifier.padding(vertical = 6.dp)
+                    modifier = Modifier.padding(vertical = 4.dp)
                 )
             }
         }
         items(lowStock) { part ->
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4E8))
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = TilePurple)
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(part.name, color = PitStopNavy, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                        Text("${part.sku} · ${part.brand}", color = PitStopMuted, fontSize = 11.sp)
+                    Box(
+                        Modifier.size(48.dp).background(Color.White, RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Rounded.Warning,
+                            contentDescription = null,
+                            tint = InkPurple,
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
-                    Text(
-                        "Sisa ${part.stock} / min ${part.minStock}",
-                        color = PitStopDanger,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Spacer(Modifier.size(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            part.name,
+                            color = PitStopNavy,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "${part.sku} · ${part.brand}",
+                            color = PitStopMuted,
+                            fontSize = 11.sp
+                        )
+                        Text(
+                            "Stok: ${part.stock} · minimum ${part.minStock}",
+                            color = PitStopDanger,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = PitStopDanger.copy(alpha = 0.12f)
+                    ) {
+                        Text(
+                            "Segera Restok",
+                            color = PitStopDanger,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
                 }
             }
         }
 
-        item { SectionTitle("Servis Terbaru", "Ekspor CSV") { onNavigate("export") } }
-        items(summary?.recentServices.orEmpty()) { service ->
+        item {
             Card(
-                Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                shape = RoundedCornerShape(12.dp),
+                Modifier.fillMaxWidth().padding(top = 16.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White)
             ) {
-                Column(Modifier.padding(14.dp)) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                Row(
+                    Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(44.dp).background(TileGreen, RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(service.serviceType, color = PitStopNavy, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                        Text(
-                            service.totalCost.asRupiah(),
-                            color = PitStopOrange,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
+                        Icon(
+                            Icons.Rounded.People,
+                            contentDescription = null,
+                            tint = InkGreen,
+                            modifier = Modifier.size(24.dp)
                         )
                     }
-                    Text(
-                        "${service.plateNumber ?: "-"} · ${service.customerName ?: "-"}",
-                        color = PitStopMuted,
-                        fontSize = 12.sp
-                    )
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(formatDate(service.serviceDate), color = PitStopMuted, fontSize = 11.sp)
-                        TextButton(onClick = { onOpenService(service.id) }) {
-                            Text("Detail", color = PitStopOrange, fontSize = 12.sp)
-                        }
+                    Spacer(Modifier.size(12.dp))
+                    Column {
+                        Text(
+                            "${summary?.mechanics ?: 0} akun mekanik",
+                            color = PitStopNavy,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "Semua data berasal langsung dari server PitStop.",
+                            color = PitStopMuted,
+                            fontSize = 11.sp
+                        )
                     }
                 }
             }
         }
-        if (summary != null && summary.recentServices.isEmpty()) {
-            item { Text("Belum ada servis tercatat.", color = PitStopMuted, fontSize = 13.sp) }
-        }
-        item {
-            Card(
-                Modifier.fillMaxWidth().padding(top = 16.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+    }
+}
+
+@Composable
+private fun WelcomeCard(userName: String) {
+    Card(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F7FD)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Selamat datang,", color = PitStopNavy, fontSize = 14.sp)
+                Text(
+                    "$userName!",
+                    color = PitStopOrange,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "Kelola bengkel Anda dengan mudah dan efisien.",
+                    color = PitStopMuted,
+                    fontSize = 12.sp
+                )
+            }
+            Box(
+                Modifier.size(52.dp).background(PitStopNavy, CircleShape),
+                contentAlignment = Alignment.Center
             ) {
-                Column(Modifier.padding(14.dp)) {
-                    Text("Mekanik terdaftar", color = PitStopMuted, fontSize = 12.sp)
-                    Text(
-                        "${summary?.mechanics ?: 0} akun mekanik",
-                        color = PitStopNavy,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text("Semua data berasal langsung dari server PitStop.", color = PitStopMuted, fontSize = 11.sp)
-                }
+                Text(
+                    userName.trim().take(1).uppercase().ifBlank { "P" },
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
