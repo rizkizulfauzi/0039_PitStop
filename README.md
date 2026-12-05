@@ -206,3 +206,9 @@ app/src/main/java/com/example/pitstop/
 - Foto bukti servis disimpan di `filesDir/photos` via `FileProvider`; server hanya menerima nama berkas (`photo_path`).
 - CSV UTF-8 disimpan di `cacheDir/exports` lalu dibagikan lewat `FileProvider` + Share Sheet.
 - Layar supplier, stock movement, job attributes, dan notifikasi dummy dihapus karena tidak ada di SRS v1.0 (8 tabel).
+
+### Acuan SRS terbaru (PitStop_SRS_0039-4)
+
+Revisi SRS terakhir tetap memakai 22 REQ dan 8 tabel yang sama; yang bertambah adalah
+Appendix D.9 (Relasi Antar Tabel) dan penegasan aturan `ON DELETE`. Hasil pemeriksaan
+kesesuaian aplikasi ini ada di `../Backend/docs/srs-alignment.md` (22/22 REQ, 7/7 relasi).
