@@ -258,3 +258,13 @@ kesesuaian aplikasi ini ada di `../Backend/docs/srs-alignment.md` (22/22 REQ, 7/
     dipulihkan tanpa mencatat ulang transaksi.
 - Verifikasi di emulator: foto galeri dipilih → berkas masuk `files/photos` →
   `photo_path` di database ter-update → gambar tampil di detail servis.
+
+
+---
+
+### Pembaruan 6 Desember 2026 (lanjutan) — verifikasi setelah pembersihan database
+
+Tidak ada perubahan kode. Setelah 12 tabel `legacy_*` diarsipkan dan dihapus dari skema
+(lihat README Backend), aplikasi diuji ulang: Beranda menampilkan pelanggan 2, kendaraan 2,
+servis bulan ini 1, pendapatan Rp 85.000, daftar servis terbaru tetap muncul, dan foto bukti
+masih tampil. Tidak ada fungsi yang terdampak.
