@@ -286,3 +286,8 @@ masih tampil. Tidak ada fungsi yang terdampak.
   backend belum menyimpan data pembanding bulan sebelumnya (tidak dibuat-buat).
 - Verifikasi emulator: KPI 2/2/1/0, pendapatan Rp 85.000, kartu "Kampas Rem" dengan
   `Stok: 2 · minimum 5` dan chip `Segera Restok`, nav 5 ikon terbaca.
+
+- **Header Beranda diganti** dari kartu putih polos menjadi kartu navy bergradasi dengan bentuk
+  dekoratif (lingkaran lembut + siluet mobil transparan), sapaan `Selamat datang, Nama!`, avatar
+  oranye berisi inisial, dan chip tanggal berjalan berikon kalender. Subjudul top bar tidak lagi
+  mengulang nama (`Ringkasan operasional bengkel`), jadi tidak ada teks ganda.
