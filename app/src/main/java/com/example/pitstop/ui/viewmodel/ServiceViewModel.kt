@@ -108,6 +108,22 @@ class ServiceViewModel(private val repository: PitStopRepository) : ViewModel() 
         }
     }
 
+    fun attachPhoto(serviceId: String, photoPath: String?, onDone: () -> Unit = {}) {
+        viewModelScope.launch {
+            saving = true
+            error = null
+            try {
+                detail = repository.updateServicePhoto(serviceId, photoPath)
+                notice = if (photoPath == null) "Foto bukti dilepas" else "Foto bukti tersimpan"
+                onDone()
+            } catch (e: Exception) {
+                error = e.message
+            } finally {
+                saving = false
+            }
+        }
+    }
+
     fun create(request: ServiceRequest, onSaved: (ServiceDetailDto) -> Unit) {
         if (request.vehicleId.isBlank()) {
             error = "Kendaraan wajib dipilih"

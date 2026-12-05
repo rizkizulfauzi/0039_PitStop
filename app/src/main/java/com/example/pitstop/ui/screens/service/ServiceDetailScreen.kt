@@ -1,5 +1,8 @@
 package com.example.pitstop.ui.screens.service
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +21,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +30,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,7 +57,23 @@ import com.example.pitstop.utils.formatDate
 fun ServiceDetailScreen(serviceId: String, onBack: () -> Unit, onDeleted: () -> Unit) {
     val viewModel: ServiceViewModel = containerViewModel { ServiceViewModel(it.repository) }
     val container = appContainer()
+    val context = LocalContext.current
     var confirmDelete by remember { mutableStateOf(false) }
+    var photoMessage by remember { mutableStateOf<String?>(null) }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            val file = container.photoStore.importFromUri(context, uri)
+            if (file != null) {
+                photoMessage = null
+                viewModel.attachPhoto(serviceId, file.name)
+            } else {
+                photoMessage = "Gambar gagal disalin ke penyimpanan aplikasi. Coba pilih foto lain."
+            }
+        }
+    }
 
     LaunchedEffect(serviceId) {
         viewModel.clearMessages()
@@ -130,22 +155,57 @@ fun ServiceDetailScreen(serviceId: String, onBack: () -> Unit, onDeleted: () -> 
             }
         }
 
-        if (!detail.photoPath.isNullOrBlank()) {
-            SectionTitle("Foto Bukti")
-            val uri = container.photoStore.uriByName(detail.photoPath)
-            if (uri != null) {
-                AsyncImage(
-                    model = uri,
-                    contentDescription = "Foto bukti servis",
-                    modifier = Modifier.fillMaxWidth().height(220.dp)
-                )
-            } else {
+        SectionTitle("Foto Bukti")
+        val photoUri = container.photoStore.uriByName(detail.photoPath)
+        if (photoUri != null) {
+            AsyncImage(
+                model = photoUri,
+                contentDescription = "Foto bukti servis",
+                modifier = Modifier.fillMaxWidth().height(220.dp)
+            )
+            Text(
+                detail.photoPath.orEmpty(),
+                color = PitStopMuted,
+                fontSize = 11.sp
+            )
+        } else if (!detail.photoPath.isNullOrBlank()) {
+            Text(
+                "Berkas ${detail.photoPath} tidak ada di perangkat ini — biasanya karena data " +
+                    "aplikasi dibersihkan atau pindah perangkat. Lampirkan ulang fotonya.",
+                color = PitStopDanger,
+                fontSize = 12.sp
+            )
+        } else {
+            Text(
+                "Belum ada foto bukti untuk servis ini.",
+                color = PitStopMuted,
+                fontSize = 12.sp
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(
+                onClick = {
+                    galleryLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                enabled = !viewModel.saving
+            ) {
                 Text(
-                    "${detail.photoPath} (berkas tidak ada di perangkat ini)",
-                    color = PitStopMuted,
-                    fontSize = 12.sp
+                    if (photoUri == null) "Lampirkan Foto" else "Ganti Foto",
+                    color = PitStopNavy
                 )
             }
+            if (photoUri != null) {
+                Spacer(Modifier.width(8.dp))
+                TextButton(
+                    onClick = { viewModel.attachPhoto(serviceId, null) },
+                    enabled = !viewModel.saving
+                ) { Text("Lepas", color = PitStopDanger) }
+            }
+        }
+        photoMessage?.let {
+            Text(it, color = PitStopDanger, fontSize = 12.sp)
         }
 
         Spacer(Modifier.height(16.dp))
