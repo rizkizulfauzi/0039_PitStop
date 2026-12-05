@@ -10,7 +10,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -37,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,22 +62,22 @@ import com.example.pitstop.core.ui.theme.PitStopNavy
 import com.example.pitstop.core.ui.theme.PitStopOrange
 import com.example.pitstop.utils.asRupiah
 
-data class BottomTab(val route: String, val label: String, val icon: String)
+data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
 /** SRS 4.1: Admin 5 tab, Mekanik 2 tab. */
 fun bottomTabsForRole(role: String): List<BottomTab> =
     if (role.equals("Admin", ignoreCase = true)) {
         listOf(
-            BottomTab("dashboard", "Beranda", "⌂"),
-            BottomTab("services", "Servis", "⚙"),
-            BottomTab("spareparts", "Sparepart", "▣"),
-            BottomTab("customers", "Pelanggan", "♙"),
-            BottomTab("users", "Pengguna", "◉")
+            BottomTab("dashboard", "Beranda", Icons.Rounded.Home),
+            BottomTab("services", "Servis", Icons.Rounded.Build),
+            BottomTab("spareparts", "Sparepart", Icons.Rounded.Inventory2),
+            BottomTab("customers", "Pelanggan", Icons.Rounded.People),
+            BottomTab("users", "Pengguna", Icons.Rounded.Person)
         )
     } else {
         listOf(
-            BottomTab("spareparts", "Sparepart", "▣"),
-            BottomTab("categories", "Kategori", "▦")
+            BottomTab("spareparts", "Sparepart", Icons.Rounded.Inventory2),
+            BottomTab("categories", "Kategori", Icons.Rounded.Category)
         )
     }
 
@@ -111,8 +125,8 @@ fun PitStopBottomBar(role: String, selected: String, onSelect: (String) -> Unit)
             NavigationBarItem(
                 selected = selected == tab.route,
                 onClick = { onSelect(tab.route) },
-                icon = { Text(tab.icon, fontSize = 19.sp) },
-                label = { Text(tab.label, fontSize = 11.sp) },
+                icon = { Icon(tab.icon, contentDescription = tab.label, modifier = Modifier.size(26.dp)) },
+                label = { Text(tab.label, fontSize = 11.sp, fontWeight = FontWeight.Medium) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = PitStopOrange,
                     selectedTextColor = PitStopOrange,
@@ -137,6 +151,49 @@ fun KpiCard(title: String, value: String, modifier: Modifier = Modifier, accent:
             Text(title, color = PitStopMuted, fontSize = 12.sp, maxLines = 2)
             Spacer(Modifier.height(6.dp))
             Text(value, color = accent, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** Kartu KPI gaya dashboard baru: kotak ikon berwarna + angka besar. */
+@Composable
+fun KpiTile(
+    title: String,
+    value: String,
+    icon: ImageVector,
+    tint: Color,
+    tileColor: Color,
+    modifier: Modifier = Modifier,
+    caption: String? = null
+) {
+    Card(
+        modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Box(
+                Modifier
+                    .size(52.dp)
+                    .background(tileColor, RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                value,
+                color = PitStopNavy,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1
+            )
+            Text(title, color = PitStopMuted, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2)
+            if (caption != null) {
+                Spacer(Modifier.height(2.dp))
+                Text(caption, color = tint, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+            }
         }
     }
 }
