@@ -240,3 +240,21 @@ kesesuaian aplikasi ini ada di `../Backend/docs/srs-alignment.md` (22/22 REQ, 7/
   `npm run user:create`).
 - Diverifikasi di emulator: layar terbuka dari tautan “Lupa kata sandi?”, email tidak valid
   memunculkan “Masukkan email yang valid, contoh: nama@pitstop.local”.
+
+
+---
+
+### Pembaruan 6 Desember 2026 — foto bukti bisa dilampirkan ulang
+
+- **Penyebab foto "hilang"**: berkas foto disimpan di penyimpanan internal aplikasi
+  (`files/photos`, sesuai REQ-SRV-04) sedangkan server hanya menyimpan nama berkasnya
+  (`photo_path`). Begitu data aplikasi dibersihkan (`adb shell pm clear`), aplikasi dipasang
+  ulang, atau pindah perangkat, berkasnya ikut terhapus sementara database tetap menunjuk
+  nama berkas lama — jadi detail servis tampil tanpa gambar.
+- **Perbaikan**: layar Detail Servis kini punya bagian Foto Bukti yang:
+  - menampilkan pesan jelas bila berkas tidak ada lagi (bukan sekadar kosong),
+  - menyediakan tombol **Lampirkan Foto / Ganti Foto** (galeri) dan **Lepas**,
+  - mengunggah nama berkas baru lewat `PUT /services/{id}/photo`, jadi servis lama bisa
+    dipulihkan tanpa mencatat ulang transaksi.
+- Verifikasi di emulator: foto galeri dipilih → berkas masuk `files/photos` →
+  `photo_path` di database ter-update → gambar tampil di detail servis.
