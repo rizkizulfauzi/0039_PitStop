@@ -4,6 +4,7 @@ import com.example.pitstop.data.model.AuthResponse
 import com.example.pitstop.data.model.CategoryDto
 import com.example.pitstop.data.model.CategoryRequest
 import com.example.pitstop.data.model.CustomerDto
+import com.example.pitstop.data.model.CustomerPage
 import com.example.pitstop.data.model.CustomerRequest
 import com.example.pitstop.data.model.DashboardSummary
 import com.example.pitstop.data.model.LoginRequest
@@ -96,7 +97,11 @@ interface WebService {
     suspend fun deleteSparePart(@Path("id") id: String): SimpleMessage
 
     @GET("customers")
-    suspend fun customers(@Query("q") query: String? = null): List<CustomerDto>
+    suspend fun customers(
+        @Query("q") query: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 20
+    ): CustomerPage
 
     @GET("customers/{id}")
     suspend fun customer(@Path("id") id: String): CustomerDto

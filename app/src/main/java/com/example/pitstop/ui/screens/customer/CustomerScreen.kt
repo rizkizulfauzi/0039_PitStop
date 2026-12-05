@@ -60,7 +60,7 @@ fun CustomerScreen(
         }
     ) { padding ->
         Column(Modifier.padding(padding).padding(horizontal = 20.dp)) {
-            PitStopTopBar("Pelanggan", "${viewModel.customers.size} pelanggan terdaftar")
+            PitStopTopBar("Pelanggan", "${viewModel.total} pelanggan terdaftar")
             OutlinedTextField(
                 value = viewModel.query,
                 onValueChange = { viewModel.query = it },
@@ -124,6 +124,19 @@ fun CustomerScreen(
                                         Text("Hapus", color = PitStopDanger, fontSize = 12.sp)
                                     }
                                 }
+                            }
+                        }
+                    }
+                    item {
+                        if (viewModel.customers.size < viewModel.total) {
+                            TextButton(
+                                onClick = { viewModel.loadMore() },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    if (viewModel.loadingMore) "Memuat..." else "Muat lebih banyak",
+                                    color = PitStopNavy
+                                )
                             }
                         }
                     }

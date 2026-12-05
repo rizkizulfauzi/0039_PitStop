@@ -109,6 +109,13 @@ data class CustomerRequest(
     val notes: String? = null
 )
 
+data class CustomerPage(
+    val items: List<CustomerDto> = emptyList(),
+    val total: Int = 0,
+    val page: Int = 1,
+    val limit: Int = 20
+)
+
 data class VehicleDto(
     val id: String,
     @SerializedName("customer_id") val customerId: String,

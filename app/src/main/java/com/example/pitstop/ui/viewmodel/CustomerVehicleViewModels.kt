@@ -15,7 +15,13 @@ import kotlinx.coroutines.launch
 class CustomerViewModel(private val repository: PitStopRepository) : ViewModel() {
     var customers by mutableStateOf<List<CustomerDto>>(emptyList())
         private set
+    var total by mutableStateOf(0)
+        private set
+    var page by mutableStateOf(1)
+        private set
     var loading by mutableStateOf(false)
+        private set
+    var loadingMore by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
         private set
@@ -23,16 +29,39 @@ class CustomerViewModel(private val repository: PitStopRepository) : ViewModel()
         private set
     var query by mutableStateOf("")
 
+    private val pageSize = 20
+
     fun load() {
+        page = 1
         viewModelScope.launch {
             loading = true
             error = null
             try {
-                customers = repository.customers(query.ifBlank { null })
+                val result = repository.customers(query.ifBlank { null }, 1, pageSize)
+                customers = result.items
+                total = result.total
             } catch (e: Exception) {
                 error = e.message
             } finally {
                 loading = false
+            }
+        }
+    }
+
+    fun loadMore() {
+        if (loading || loadingMore || customers.size >= total) return
+        viewModelScope.launch {
+            loadingMore = true
+            try {
+                val next = page + 1
+                val result = repository.customers(query.ifBlank { null }, next, pageSize)
+                customers = customers + result.items
+                page = next
+                total = result.total
+            } catch (e: Exception) {
+                error = e.message
+            } finally {
+                loadingMore = false
             }
         }
     }

@@ -5,6 +5,7 @@ import com.example.pitstop.data.local.TokenStorage
 import com.example.pitstop.data.model.CategoryDto
 import com.example.pitstop.data.model.CategoryRequest
 import com.example.pitstop.data.model.CustomerDto
+import com.example.pitstop.data.model.CustomerPage
 import com.example.pitstop.data.model.CustomerRequest
 import com.example.pitstop.data.model.DashboardSummary
 import com.example.pitstop.data.model.LoginRequest
@@ -105,7 +106,8 @@ class PitStopRepository(
     suspend fun deleteSparePart(id: String) = call { api.deleteSparePart(id) }
 
     // ---- Pelanggan ----
-    suspend fun customers(query: String? = null): List<CustomerDto> = call { api.customers(query) }
+    suspend fun customers(query: String? = null, page: Int = 1, limit: Int = 20): CustomerPage =
+        call { api.customers(query, page, limit) }
 
     suspend fun customer(id: String): CustomerDto = call { api.customer(id) }
 
