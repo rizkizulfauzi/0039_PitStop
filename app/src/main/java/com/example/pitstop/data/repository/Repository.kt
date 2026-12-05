@@ -18,9 +18,11 @@ import com.example.pitstop.data.model.SparePartDto
 import com.example.pitstop.data.model.SparePartPage
 import com.example.pitstop.data.model.SparePartRequest
 import com.example.pitstop.data.model.UserDto
+import com.example.pitstop.data.model.UserPage
 import com.example.pitstop.data.model.UserRequest
 import com.example.pitstop.data.model.UserUpdateRequest
 import com.example.pitstop.data.model.VehicleDto
+import com.example.pitstop.data.model.VehiclePage
 import com.example.pitstop.data.model.VehicleRequest
 import com.example.pitstop.data.remote.WebService
 import kotlinx.coroutines.flow.Flow
@@ -66,7 +68,8 @@ class PitStopRepository(
     suspend fun me(): UserDto = call { api.me() }
 
     // ---- Pengguna ----
-    suspend fun users(query: String? = null): List<UserDto> = call { api.users(query) }
+    suspend fun users(query: String? = null, page: Int = 1, limit: Int = 50): UserPage =
+        call { api.users(query, null, page, limit) }
 
     suspend fun createUser(request: UserRequest): UserDto = call { api.createUser(request) }
 
@@ -120,8 +123,14 @@ class PitStopRepository(
     suspend fun deleteCustomer(id: String) = call { api.deleteCustomer(id) }
 
     // ---- Kendaraan ----
-    suspend fun vehicles(query: String? = null, customerId: String? = null): List<VehicleDto> =
-        call { api.vehicles(query, customerId) }
+    suspend fun vehicles(
+        query: String? = null,
+        customerId: String? = null,
+        page: Int = 1,
+        limit: Int = 50
+    ): VehiclePage = call { api.vehicles(query, customerId, page, limit) }
+
+    suspend fun vehicle(id: String): VehicleDto = call { api.vehicle(id) }
 
     suspend fun createVehicle(request: VehicleRequest): VehicleDto = call { api.createVehicle(request) }
 

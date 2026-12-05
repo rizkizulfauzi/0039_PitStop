@@ -46,6 +46,13 @@ data class UserUpdateRequest(
     @SerializedName("is_active") val isActive: Boolean
 )
 
+data class UserPage(
+    val items: List<UserDto> = emptyList(),
+    val total: Int = 0,
+    val page: Int = 1,
+    val limit: Int = 20
+)
+
 data class SimpleMessage(val message: String? = null)
 
 // ---------- Kategori ----------
@@ -137,6 +144,13 @@ data class VehicleRequest(
     val year: Int,
     @SerializedName("engine_type") val engineType: String,
     @SerializedName("custom_specs") val customSpecs: Map<String, String>? = null
+)
+
+data class VehiclePage(
+    val items: List<VehicleDto> = emptyList(),
+    val total: Int = 0,
+    val page: Int = 1,
+    val limit: Int = 20
 )
 
 // ---------- Servis ----------

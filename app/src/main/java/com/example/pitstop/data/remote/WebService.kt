@@ -19,9 +19,11 @@ import com.example.pitstop.data.model.SparePartDto
 import com.example.pitstop.data.model.SparePartPage
 import com.example.pitstop.data.model.SparePartRequest
 import com.example.pitstop.data.model.UserDto
+import com.example.pitstop.data.model.UserPage
 import com.example.pitstop.data.model.UserRequest
 import com.example.pitstop.data.model.UserUpdateRequest
 import com.example.pitstop.data.model.VehicleDto
+import com.example.pitstop.data.model.VehiclePage
 import com.example.pitstop.data.model.VehicleRequest
 import okhttp3.ResponseBody
 import retrofit2.http.Body
@@ -52,7 +54,12 @@ interface WebService {
     suspend fun me(): UserDto
 
     @GET("users")
-    suspend fun users(@Query("q") query: String? = null, @Query("role") role: String? = null): List<UserDto>
+    suspend fun users(
+        @Query("q") query: String? = null,
+        @Query("role") role: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 50
+    ): UserPage
 
     @POST("users")
     suspend fun createUser(@Body body: UserRequest): UserDto
@@ -118,8 +125,13 @@ interface WebService {
     @GET("vehicles")
     suspend fun vehicles(
         @Query("q") query: String? = null,
-        @Query("customer_id") customerId: String? = null
-    ): List<VehicleDto>
+        @Query("customer_id") customerId: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 50
+    ): VehiclePage
+
+    @GET("vehicles/{id}")
+    suspend fun vehicle(@Path("id") id: String): VehicleDto
 
     @POST("vehicles")
     suspend fun createVehicle(@Body body: VehicleRequest): VehicleDto
