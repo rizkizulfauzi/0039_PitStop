@@ -13,6 +13,7 @@ import com.example.pitstop.data.model.RegisterRequest
 import com.example.pitstop.data.model.RegisterResponse
 import com.example.pitstop.data.model.ServiceDetailDto
 import com.example.pitstop.data.model.ServicePage
+import com.example.pitstop.data.model.ServicePhotoRequest
 import com.example.pitstop.data.model.ServiceRequest
 import com.example.pitstop.data.model.SimpleMessage
 import com.example.pitstop.data.model.SparePartDto
@@ -160,6 +161,9 @@ interface WebService {
 
     @DELETE("services/{id}")
     suspend fun deleteService(@Path("id") id: String): SimpleMessage
+
+    @PUT("services/{id}/photo")
+    suspend fun updateServicePhoto(@Path("id") id: String, @Body body: ServicePhotoRequest): ServiceDetailDto
 
     @GET("dashboard/summary")
     suspend fun dashboardSummary(): DashboardSummary

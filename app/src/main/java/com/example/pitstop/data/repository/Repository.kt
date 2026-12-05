@@ -13,6 +13,7 @@ import com.example.pitstop.data.model.RefreshRequest
 import com.example.pitstop.data.model.RegisterRequest
 import com.example.pitstop.data.model.ServiceDetailDto
 import com.example.pitstop.data.model.ServicePage
+import com.example.pitstop.data.model.ServicePhotoRequest
 import com.example.pitstop.data.model.ServiceRequest
 import com.example.pitstop.data.model.SparePartDto
 import com.example.pitstop.data.model.SparePartPage
@@ -155,6 +156,9 @@ class PitStopRepository(
         call { api.createService(request) }
 
     suspend fun deleteService(id: String) = call { api.deleteService(id) }
+
+    suspend fun updateServicePhoto(id: String, photoPath: String?): ServiceDetailDto =
+        call { api.updateServicePhoto(id, ServicePhotoRequest(photoPath)) }
 
     // ---- Beranda & ekspor ----
     suspend fun dashboard(): DashboardSummary = call { api.dashboardSummary() }

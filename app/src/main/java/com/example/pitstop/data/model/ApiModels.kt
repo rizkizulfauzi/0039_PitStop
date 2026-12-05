@@ -211,6 +211,10 @@ data class ServicePartRequest(
     val qty: Int
 )
 
+data class ServicePhotoRequest(
+    @SerializedName("photo_path") val photoPath: String?
+)
+
 data class ServiceRequest(
     @SerializedName("vehicle_id") val vehicleId: String,
     @SerializedName("service_date") val serviceDate: String,
