@@ -14,7 +14,13 @@ import kotlinx.coroutines.launch
 class UserViewModel(private val repository: PitStopRepository) : ViewModel() {
     var items by mutableStateOf<List<UserDto>>(emptyList())
         private set
+    var total by mutableStateOf(0)
+        private set
+    var page by mutableStateOf(1)
+        private set
     var loading by mutableStateOf(false)
+        private set
+    var loadingMore by mutableStateOf(false)
         private set
     var saving by mutableStateOf(false)
         private set
@@ -24,16 +30,39 @@ class UserViewModel(private val repository: PitStopRepository) : ViewModel() {
         private set
     var query by mutableStateOf("")
 
+    private val pageSize = 20
+
     fun load() {
+        page = 1
         viewModelScope.launch {
             loading = true
             error = null
             try {
-                items = repository.users(query.ifBlank { null })
+                val result = repository.users(query.ifBlank { null }, 1, pageSize)
+                items = result.items
+                total = result.total
             } catch (e: Exception) {
                 error = e.message
             } finally {
                 loading = false
+            }
+        }
+    }
+
+    fun loadMore() {
+        if (loading || loadingMore || items.size >= total) return
+        viewModelScope.launch {
+            loadingMore = true
+            try {
+                val next = page + 1
+                val result = repository.users(query.ifBlank { null }, next, pageSize)
+                items = items + result.items
+                page = next
+                total = result.total
+            } catch (e: Exception) {
+                error = e.message
+            } finally {
+                loadingMore = false
             }
         }
     }

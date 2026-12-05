@@ -61,7 +61,11 @@ fun VehicleListScreen(
         }
     ) { padding ->
         Column(Modifier.padding(padding).padding(horizontal = 20.dp)) {
-            PitStopTopBar("Kendaraan", customerName.ifBlank { "Semua pelanggan" }, onBack = onBack)
+            PitStopTopBar(
+                "Kendaraan",
+                "${viewModel.total} kendaraan · ${customerName.ifBlank { "semua pelanggan" }}",
+                onBack = onBack
+            )
             Text("Data kendaraan pelanggan", color = PitStopMuted, fontSize = 12.sp)
             LoadingBar(viewModel.loading)
             ErrorBanner(viewModel.error) { viewModel.load(customerId) }
@@ -115,6 +119,19 @@ fun VehicleListScreen(
                                         Text("Hapus", color = PitStopDanger, fontSize = 12.sp)
                                     }
                                 }
+                            }
+                        }
+                    }
+                    item {
+                        if (viewModel.vehicles.size < viewModel.total) {
+                            TextButton(
+                                onClick = { viewModel.loadMore() },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    if (viewModel.loadingMore) "Memuat..." else "Muat lebih banyak",
+                                    color = PitStopNavy
+                                )
                             }
                         }
                     }

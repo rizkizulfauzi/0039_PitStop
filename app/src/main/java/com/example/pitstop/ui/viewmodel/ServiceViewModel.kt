@@ -84,7 +84,7 @@ class ServiceViewModel(private val repository: PitStopRepository) : ViewModel() 
         viewModelScope.launch {
             optionsLoading = true
             try {
-                vehicles = repository.vehicles()
+                vehicles = repository.vehicles(limit = 200).items
                 spareParts = repository.spareParts(limit = 200).items
             } catch (e: Exception) {
                 error = e.message

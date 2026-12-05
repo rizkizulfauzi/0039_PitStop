@@ -29,8 +29,8 @@ import com.example.pitstop.containerViewModel
 @Composable
 fun VehicleDetailScreen(vehicleId: String, onBack: () -> Unit) {
     val viewModel: VehicleViewModel = containerViewModel { VehicleViewModel(it.repository) }
-    LaunchedEffect(vehicleId) { viewModel.load() }
-    val vehicle = viewModel.vehicles.firstOrNull { it.id == vehicleId }
+    LaunchedEffect(vehicleId) { viewModel.loadDetail(vehicleId) }
+    val vehicle = viewModel.detail
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)

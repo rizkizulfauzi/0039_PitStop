@@ -108,23 +108,67 @@ class CustomerViewModel(private val repository: PitStopRepository) : ViewModel()
 class VehicleViewModel(private val repository: PitStopRepository) : ViewModel() {
     var vehicles by mutableStateOf<List<VehicleDto>>(emptyList())
         private set
+    var total by mutableStateOf(0)
+        private set
+    var page by mutableStateOf(1)
+        private set
     var loading by mutableStateOf(false)
+        private set
+    var loadingMore by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
         private set
     var saving by mutableStateOf(false)
         private set
+    var detail by mutableStateOf<VehicleDto?>(null)
+        private set
+
+    private val pageSize = 20
+    private var lastCustomerId: String? = null
 
     fun load(customerId: String? = null) {
+        lastCustomerId = customerId
+        page = 1
         viewModelScope.launch {
             loading = true
             error = null
             try {
-                vehicles = repository.vehicles(customerId = customerId)
+                val result = repository.vehicles(customerId = customerId, page = 1, limit = pageSize)
+                vehicles = result.items
+                total = result.total
             } catch (e: Exception) {
                 error = e.message
             } finally {
                 loading = false
+            }
+        }
+    }
+
+    fun loadMore() {
+        if (loading || loadingMore || vehicles.size >= total) return
+        viewModelScope.launch {
+            loadingMore = true
+            try {
+                val next = page + 1
+                val result = repository.vehicles(customerId = lastCustomerId, page = next, limit = pageSize)
+                vehicles = vehicles + result.items
+                page = next
+                total = result.total
+            } catch (e: Exception) {
+                error = e.message
+            } finally {
+                loadingMore = false
+            }
+        }
+    }
+
+    fun loadDetail(id: String) {
+        viewModelScope.launch {
+            error = null
+            try {
+                detail = repository.vehicle(id)
+            } catch (e: Exception) {
+                error = e.message
             }
         }
     }

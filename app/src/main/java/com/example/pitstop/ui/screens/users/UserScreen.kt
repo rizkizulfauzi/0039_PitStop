@@ -57,7 +57,7 @@ fun UserScreen(currentUserEmail: String) {
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        PitStopTopBar("Pengguna", "Aktivasi akun & peran (RBAC)")
+        PitStopTopBar("Pengguna", "${viewModel.total} akun · aktivasi & peran (RBAC)")
         OutlinedTextField(
             value = viewModel.query,
             onValueChange = { viewModel.query = it },
@@ -146,9 +146,22 @@ fun UserScreen(currentUserEmail: String) {
                         }
                     }
                 }
+                item {
+                    if (viewModel.items.size < viewModel.total) {
+                        TextButton(
+                            onClick = { viewModel.loadMore() },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                if (viewModel.loadingMore) "Memuat..." else "Muat lebih banyak",
+                                color = PitStopNavy
+                            )
+                        }
+                    }
+                }
+                }
             }
         }
-    }
 
     if (showCreate) {
         CreateUserDialog(

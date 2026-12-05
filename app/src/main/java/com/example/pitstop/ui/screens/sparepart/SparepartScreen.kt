@@ -171,6 +171,19 @@ fun SparepartScreen(
                             }
                         }
                     }
+                    item {
+                        if (viewModel.items.size < viewModel.total) {
+                            TextButton(
+                                onClick = { viewModel.loadMore() },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    if (viewModel.loadingMore) "Memuat..." else "Muat lebih banyak",
+                                    color = PitStopNavy
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -30,25 +30,56 @@ class SparePartViewModel(private val repository: PitStopRepository) : ViewModel(
     var categoryId by mutableStateOf<String?>(null)
     var categories by mutableStateOf<List<CategoryDto>>(emptyList())
         private set
+    var page by mutableStateOf(1)
+        private set
+    var loadingMore by mutableStateOf(false)
+        private set
+
+    private val pageSize = 50
 
     fun load() {
+        page = 1
         viewModelScope.launch {
             loading = true
             error = null
             try {
-                val page = repository.spareParts(
+                val result = repository.spareParts(
                     query = query.ifBlank { null },
                     lowStock = if (lowStockOnly) true else null,
                     categoryId = categoryId,
                     page = 1,
-                    limit = 100
+                    limit = pageSize
                 )
-                items = page.items
-                total = page.total
+                items = result.items
+                total = result.total
             } catch (e: Exception) {
                 error = e.message
             } finally {
                 loading = false
+            }
+        }
+    }
+
+    fun loadMore() {
+        if (loading || loadingMore || items.size >= total) return
+        viewModelScope.launch {
+            loadingMore = true
+            try {
+                val next = page + 1
+                val result = repository.spareParts(
+                    query = query.ifBlank { null },
+                    lowStock = if (lowStockOnly) true else null,
+                    categoryId = categoryId,
+                    page = next,
+                    limit = pageSize
+                )
+                items = items + result.items
+                page = next
+                total = result.total
+            } catch (e: Exception) {
+                error = e.message
+            } finally {
+                loadingMore = false
             }
         }
     }
