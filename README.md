@@ -268,3 +268,21 @@ Tidak ada perubahan kode. Setelah 12 tabel `legacy_*` diarsipkan dan dihapus dar
 (lihat README Backend), aplikasi diuji ulang: Beranda menampilkan pelanggan 2, kendaraan 2,
 servis bulan ini 1, pendapatan Rp 85.000, daftar servis terbaru tetap muncul, dan foto bukti
 masih tampil. Tidak ada fungsi yang terdampak.
+
+
+---
+
+### Pembaruan 6 Desember 2026 (lanjutan) — desain Beranda & ikon
+
+- **Beranda dirapikan mengikuti acuan desain**: kartu sambutan (`Selamat datang, …` + avatar
+  inisial), grid KPI 2×2 dengan kotak ikon pastel 52dp dan ikon 28dp (bukan lagi teks kecil),
+  kartu pendapatan navy, daftar **Servis Terbaru** dengan ikon kalender, dan **Peringatan Stok**
+  dengan ikon peringatan + chip `Segera Restok`.
+- **Ikon bottom navigation diganti vektor** (`material-icons-extended`): rumah, kunci pas,
+  kotak inventaris, grup orang, dan satu orang — ukuran 26dp, item aktif memakai pill.
+  Sebelumnya memakai glyph teks (`⌂ ⚙ ▣ ♙ ◉`) yang kecil dan tidak konsisten antar perangkat.
+- Data tetap 100% dari server: angka pelanggan/kendaraan/servis/stok menipis, pendapatan bulan
+  ini, dan daftar servis terbaru. Badge tren persen pada mockup **tidak** ditampilkan karena
+  backend belum menyimpan data pembanding bulan sebelumnya (tidak dibuat-buat).
+- Verifikasi emulator: KPI 2/2/1/0, pendapatan Rp 85.000, kartu "Kampas Rem" dengan
+  `Stok: 2 · minimum 5` dan chip `Segera Restok`, nav 5 ikon terbaca.
