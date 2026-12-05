@@ -212,3 +212,17 @@ app/src/main/java/com/example/pitstop/
 Revisi SRS terakhir tetap memakai 22 REQ dan 8 tabel yang sama; yang bertambah adalah
 Appendix D.9 (Relasi Antar Tabel) dan penegasan aturan `ON DELETE`. Hasil pemeriksaan
 kesesuaian aplikasi ini ada di `../Backend/docs/srs-alignment.md` (22/22 REQ, 7/7 relasi).
+
+
+---
+
+### Pembaruan 5 Desember 2026 — daftar berpaginasi di semua layar
+
+- Pelanggan, kendaraan, pengguna, dan sparepart memuat 20–50 baris pertama, lalu
+  tombol **“Muat lebih banyak”** mengambil halaman berikutnya (`page`/`limit` API).
+  Subjudul layar memakai `total` dari server, bukan jumlah baris yang sedang tampil.
+- Detail kendaraan mengambil `GET /vehicles/:id`, tidak lagi mencari di daftar.
+- Verifikasi di emulator: “1 pelanggan terdaftar”, “1 kendaraan · Budi Sumanto”,
+  “3 akun · aktivasi & peran (RBAC)”, dan layar detail kendaraan menampilkan
+  spesifikasi modifikasi (`color`, `engine_number`, `chassis_number`).
+- Build: `assembleDebug` sukses (APK 14,8 MB), tanpa perubahan konfigurasi.
