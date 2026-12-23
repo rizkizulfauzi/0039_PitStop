@@ -328,3 +328,21 @@ Beranda menampilkan 0 servis / Rp 0 padahal daftar Servis Terbaru tetap menampil
 tersebut; dikembalikan ke 5 Des → Beranda kembali 1 servis / Rp 85.000. Kueri yang sama
 dengan "hari ini" = 1 Jan 2027 menghasilkan 0 servis / Rp 0 — jadi reset otomatis terjadi
 saat bulan berganti, tanpa menghapus data.
+
+
+---
+
+### Pemeriksaan akhir 24 Desember 2026 — semua fitur normal (di emulator)
+
+Diuji dengan login Admin lalu Mekanik pada APK terbaru:
+
+- **Admin:** Beranda (KPI 2/2/1/0, pendapatan Rp 85.000, servis terbaru) → Servis → Detail
+  servis (foto bukti + Ganti Foto) → Sparepart → Edit → Kategori → Pelanggan → Kendaraan →
+  Detail Kendaraan (spesifikasi modifikasi) → Pengguna → Profil → Ekspor CSV
+  (berkas `pitstop-sparepart.csv` siap dibagikan). Semua terbuka tanpa error.
+- **Mekanik:** hanya 2 tab (Sparepart, Kategori), tombol berubah menjadi "Perbarui Stok",
+  Kategori berlabel "Daftar kategori (hanya baca)" tanpa tombol tambah; simpan perubahan stok
+  berhasil. Logout Mekanik lalu login Admin kembali berjalan normal.
+
+Tidak ada crash, tidak ada pesan "Terjadi kesalahan pada server", tidak ada data uji
+tertinggal.
