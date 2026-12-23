@@ -291,3 +291,14 @@ masih tampil. Tidak ada fungsi yang terdampak.
   dekoratif (lingkaran lembut + siluet mobil transparan), sapaan `Selamat datang, Nama!`, avatar
   oranye berisi inisial, dan chip tanggal berjalan berikon kalender. Subjudul top bar tidak lagi
   mengulang nama (`Ringkasan operasional bengkel`), jadi tidak ada teks ganda.
+
+
+### Akun yang aktif di database saat ini (24 Desember 2026)
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Admin | `admin@pitstop.test` | `Admin12345` |
+| Mekanik | `mekanik@pitstop.com` | `Mekanik12345` |
+
+> `admin@pitstop.local` / `mekanik@pitstop.local` hanya ada di database hasil `npm run seed`
+> (database baru). Di database `pitstop` yang dipakai sehari-hari, dua akun di atas yang ada.
