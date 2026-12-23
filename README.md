@@ -302,3 +302,29 @@ masih tampil. Tidak ada fungsi yang terdampak.
 
 > `admin@pitstop.local` / `mekanik@pitstop.local` hanya ada di database hasil `npm run seed`
 > (database baru). Di database `pitstop` yang dipakai sehari-hari, dua akun di atas yang ada.
+
+
+---
+
+### Audit validasi 24 Desember 2026 — diuji di emulator
+
+Semua aturan diuji langsung lewat UI (bukan hanya API), dan dua masalah UX ditemukan:
+
+| Uji di aplikasi | Hasil |
+|---|---|
+| Tambah Pengguna dengan email `ADMIN@pitstop.test` | ditolak, dialog menampilkan "Email sudah terdaftar" |
+| Daftar akun dengan email yang sudah ada | ditolak, muncul "Email sudah terdaftar" |
+| Tambah kendaraan plat `AB1234CD` (duplikat) | ditolak, "Nomor polisi sudah terdaftar" |
+| Tambah sparepart SKU `OLI-10W40-001` (duplikat) | ditolak, "SKU sudah digunakan" |
+| Tambah kategori "kampas rem" (duplikat) | ditolak, dialog menampilkan "Nama kategori sudah digunakan" |
+| Form servis tanggal `2026-13-40` | ditolak, "Tanggal servis tidak valid" |
+
+**Perbaikan UX:** dialog Tambah Pengguna dan Tambah Kategori dulu menaruh pesan error di
+belakang dialog (baru terlihat setelah dialog ditutup). Sekarang `error` diteruskan ke dalam
+dialog dan tampil tepat di bawah field, serta dibersihkan saat dialog dibuka/ditutup.
+
+**Bukti reset bulanan di Beranda:** record servis Rp 85.000 diubah tanggalnya ke November →
+Beranda menampilkan 0 servis / Rp 0 padahal daftar Servis Terbaru tetap menampilkan record
+tersebut; dikembalikan ke 5 Des → Beranda kembali 1 servis / Rp 85.000. Kueri yang sama
+dengan "hari ini" = 1 Jan 2027 menghasilkan 0 servis / Rp 0 — jadi reset otomatis terjadi
+saat bulan berganti, tanpa menghapus data.
