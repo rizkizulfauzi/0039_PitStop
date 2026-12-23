@@ -70,7 +70,7 @@ fun UserScreen(currentUserEmail: String) {
             }
         )
         Button(
-            onClick = { showCreate = true },
+            onClick = { viewModel.clearMessages(); showCreate = true },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             colors = ButtonDefaults.buttonColors(containerColor = PitStopOrange)
         ) { Text("+ Tambah Pengguna") }
@@ -166,7 +166,8 @@ fun UserScreen(currentUserEmail: String) {
     if (showCreate) {
         CreateUserDialog(
             saving = viewModel.saving,
-            onDismiss = { showCreate = false },
+            error = viewModel.error,
+            onDismiss = { showCreate = false; viewModel.clearMessages() },
             onCreate = { name, email, password, role ->
                 viewModel.create(name, email, password, role) { showCreate = false }
             }
@@ -186,6 +187,7 @@ fun UserScreen(currentUserEmail: String) {
 @Composable
 private fun CreateUserDialog(
     saving: Boolean,
+    error: String?,
     onDismiss: () -> Unit,
     onCreate: (String, String, String, String) -> Unit
 ) {
@@ -220,6 +222,14 @@ private fun CreateUserDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (!error.isNullOrBlank()) {
+                    Text(
+                        error,
+                        color = PitStopDanger,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
                         selected = role == "Admin",

@@ -75,7 +75,7 @@ fun CategoryScreen(role: String, onBack: () -> Unit) {
         )
         if (isAdmin) {
             Button(
-                onClick = { editing = null; showForm = true },
+                onClick = { viewModel.clearError(); editing = null; showForm = true },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = PitStopOrange)
             ) { Text("+ Tambah Kategori") }
@@ -114,7 +114,7 @@ fun CategoryScreen(role: String, onBack: () -> Unit) {
                             Text(category.description ?: "Tanpa deskripsi", color = PitStopMuted, fontSize = 12.sp)
                             if (isAdmin) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                    TextButton(onClick = { editing = category; showForm = true }) {
+                                    TextButton(onClick = { viewModel.clearError(); editing = category; showForm = true }) {
                                         Text("Edit", color = PitStopNavy, fontSize = 12.sp)
                                     }
                                     TextButton(onClick = { pendingDelete = category }) {
@@ -133,7 +133,8 @@ fun CategoryScreen(role: String, onBack: () -> Unit) {
         CategoryFormDialog(
             initial = editing,
             saving = viewModel.saving,
-            onDismiss = { showForm = false },
+            error = viewModel.error,
+            onDismiss = { showForm = false; viewModel.clearError() },
             onSave = { name, description ->
                 viewModel.save(editing?.id, name, description) { showForm = false }
             }
@@ -154,6 +155,7 @@ fun CategoryScreen(role: String, onBack: () -> Unit) {
 private fun CategoryFormDialog(
     initial: CategoryDto?,
     saving: Boolean,
+    error: String?,
     onDismiss: () -> Unit,
     onSave: (String, String?) -> Unit
 ) {
@@ -179,6 +181,14 @@ private fun CategoryFormDialog(
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (!error.isNullOrBlank()) {
+                    Text(
+                        error,
+                        color = PitStopDanger,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
             }
         },
         confirmButton = {
